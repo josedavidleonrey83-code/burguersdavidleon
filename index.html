@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BURGUERS DAVID™ | Premium Cyberpunk Gastronomy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cyberBlack: '#050505',
+                        cyberDark: '#0b0b0b',
+                        cyberGray: '#121214',
+                        neonOrange: '#ff5722',
+                        neonRed: '#e60026',
+                        cyberGold: '#ffb300'
+                    },
+                    fontFamily: {
+                        cyber: ['Orbitron', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;600&family=Orbitron:wght=700;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <style>
+        body { background-color: #050505; overflow-x: hidden; }
+        .glassmorphism {
+            background: rgba(11, 11, 11, 0.85);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 87, 34, 0.15);
+        }
+        .neon-glow-orange { box-shadow: 0 0 35px rgba(255, 87, 34, 0.35); }
+        .neon-glow-red { box-shadow: 0 0 35px rgba(230, 0, 38, 0.35); }
+        .neon-text-red { text-shadow: 0 0 10px rgba(230, 0, 38, 0.8); }
+        .neon-text-orange { text-shadow: 0 0 15px rgba(255, 87, 34, 0.8); }
+        .text-gradient {
+            background: linear-gradient(135deg, #ff5722 0%, #e60026 50%, #ffb300 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #e60026; border-radius: 3px; }
+
+        /* Capa de textura flyer analógica de alta fidelidad */
+        .premium-flyer::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.3) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.04), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.04));
+            z-index: 5;
+            background-size: 100% 3px, 6px 100%;
+            pointer-events: none;
+        }
+
+        /* Animación de flotado continuo para flyers */
+        @keyframes float-slow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(0.5deg); }
+        }
+        @keyframes float-delayed {
+            0%, 100% { transform: translateY(48px) rotate(0deg); }
+            50% { transform: translateY(38px) rotate(-0.5deg); }
+        }
+        .animate-float-1 { animation: float-slow 6s ease-in-out infinite; }
+        .animate-float-2 { animation: float-delayed 7s ease-in-out infinite; }
+    </style>
+</head>
+<body class="text-white font-sans antialiased selection:bg-neonRed selection:text-white">
+
+    <div id="preloader" class="fixed inset-0 bg-cyberBlack z-[9999] flex flex-col items-center justify-center font-cyber p-4">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(230,0,38,0.1)_0%,transparent_70%)]"></div>
+        <div class="z-10 text-center space-y-6 max-w-md w-full">
+            <div class="text-neonRed text-xs tracking-[0.3em] uppercase animate-pulse">// SYSTEM ARCHITECTURE BOOT //</div>
+            <div class="h-[2px] w-full bg-white/10 relative overflow-hidden rounded-full">
+                <div id="progress-bar" class="absolute top-0 left-0 h-full w-0 bg-gradient-to-r from-neonRed to-neonOrange transition-all duration-100 ease-out"></div>
+            </div>
+            <div class="flex justify-between text-white/40 text-[10px] tracking-widest uppercase">
+                <span id="loading-status">SYNCHRONIZING GRAPHIC INTERFACE...</span>
+                <span id="loading-percentage">0%</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="fixed top-24 right-4 z-[99] flex flex-col gap-2 pointer-events-none"></div>
+
+    <div class="hidden xl:flex fixed left-6 bottom-12 z-40 flex-col gap-1 font-cyber text-[9px] text-gray-500 tracking-widest pointer-events-none" id="sys-status">
+        <div>SYS.NODE: <span class="text-green-500 animate-pulse">CONNECTED</span></div>
+        <div>RENDER ENGINE: ATMOSPHERIC DYNAMIC CANVAS</div>
+        <div>DYNAMIC CART MOD: <span id="sys-cart-count" class="text-neonOrange">0 ITEMS</span></div>
+    </div>
+
+    <header class="fixed top-0 left-0 w-full z-50 px-4 lg:px-12 py-6 flex justify-between items-center bg-gradient-to-b from-cyberBlack via-cyberBlack/40 to-transparent" id="main-header">
+        <div class="flex items-center gap-3 group cursor-pointer" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+            <div class="w-10 h-10 bg-gradient-to-tr from-neonRed to-neonOrange rounded-bl-xl rounded-tr-xl flex items-center justify-center neon-glow-orange transition-transform duration-500 group-hover:rotate-180">
+                <i data-lucide="flame" class="w-6 h-6 text-white"></i>
+            </div>
+            <span class="font-cyber text-xl tracking-widest font-black uppercase">BURGUERS <span class="neon-text-orange text-neonOrange">DAVID™</span></span>
+        </div>
+        <nav class="hidden md:flex items-center gap-8 font-cyber text-xs tracking-widest text-gray-400">
+            <a href="#hero" class="hover:text-neonOrange transition-colors"><span class="text-neonRed">//</span> CORE</a>
+            <a href="#menu" class="hover:text-neonOrange transition-colors"><span class="text-neonRed">//</span> MENU LAB</a>
+            <a href="#story" class="hover:text-neonOrange transition-colors"><span class="text-neonRed">//</span> LEGACY</a>
+            <a href="#contacto" class="hover:text-neonOrange transition-colors"><span class="text-neonRed">//</span> NODE MAP</a>
+        </nav>
+        <div class="flex items-center gap-3">
+            <button onclick="toggleCart()" class="relative glassmorphism p-2.5 rounded-lg text-white hover:text-neonOrange transition-all duration-300 border border-white/10">
+                <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                <span id="cart-badge" class="absolute -top-1.5 -right-1.5 bg-neonRed text-white text-[10px] font-cyber px-1.5 py-0.5 rounded-full hidden">0</span>
+            </button>
+            <button onclick="toggleAiAssistant()" class="glassmorphism px-5 py-2.5 rounded-lg font-cyber text-xs tracking-wider text-neonOrange border border-neonOrange/30 hover:bg-neonOrange hover:text-white transition-all duration-300 flex items-center gap-2">
+                <i data-lucide="bot" class="w-4 h-4"></i> CHEF DAVID AI
+            </button>
+        </div>
+    </header>
+
+    <section id="hero" class="relative min-h-screen w-full flex items-center justify-center pt-32 pb-20 overflow-hidden px-4 bg-[radial-gradient(circle_at_center,rgba(230,0,38,0.05)_0%,transparent_70%)]">
+
+        <canvas id="ambient-particles" class="absolute inset-0 z-0 pointer-events-none opacity-80"></canvas>
+
+        <div class="max-w-7xl w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center z-10 relative">
+
+            <div class="lg:col-span-5 flex flex-col justify-center text-center lg:text-left space-y-6">
+                <div class="inline-flex items-center justify-center lg:justify-start gap-2 bg-neonOrange/10 border border-neonOrange/30 px-3 py-1 rounded font-cyber text-[10px] tracking-widest text-neonOrange uppercase font-bold w-max mx-auto lg:mx-0">
+                    <span class="w-1.5 h-1.5 rounded-full bg-neonOrange animate-ping"></span>
+                    DISRUPTIVE GASTRONOMIC DESIGN
+                </div>
+                <h1 class="font-cyber text-4xl md:text-6xl xl:text-7xl font-black uppercase tracking-tighter leading-[0.95]">
+                    THE FUTURE <br>OF FOOD <br><span class="text-gradient">CULTURE.</span>
+                </h1>
+                <p class="text-gray-400 text-xs md:text-sm max-w-md mx-auto lg:mx-0 font-light tracking-wide leading-relaxed border-l-2 border-neonOrange/30 pl-4 text-left">
+                    Sintetizamos experiencias de lujo urbano. Cortes seleccionados mediante procesos de alta fidelidad, panes artesanales de fermentación controlada y arquitectura visual ciberpunk. Diseñado para los obsesionados.
+                </p>
+                <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+                    <a href="#menu" class="px-8 py-4 bg-gradient-to-r from-neonRed to-neonOrange font-cyber text-xs tracking-widest font-bold uppercase neon-glow-orange transform hover:scale-105 transition-all duration-300">
+                        ABRIR PROTOCOLO MENU
+                    </a>
+                    <button onclick="openConfiguratorModal()" class="glassmorphism px-8 py-4 font-cyber text-xs tracking-widest font-bold uppercase hover:bg-white/5 transition-all duration-300 border border-white/10 text-cyberGold">
+                        CONFIGURAR COMBO AVANZADO
+                    </button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6 w-full relative pt-8 sm:pt-0">
+                <div class="premium-flyer animate-float-1 relative group h-[450px] bg-cyberDark border border-neonRed/30 shadow-2xl overflow-hidden transition-all duration-500 hover:border-neonRed">
+                    <div class="absolute inset-0 bg-cover bg-center opacity-60 group-hover:scale-110 transition-transform duration-700 mix-blend-luminosity group-hover:mix-blend-normal" style="background-image: url('https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80');"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent z-10"></div>
+
+                    <div class="absolute top-4 left-4 z-20 font-cyber text-[9px] bg-neonRed px-2 py-0.5 tracking-widest uppercase">EST. NODE // 2026</div>
+                    <div class="absolute bottom-6 left-6 right-6 z-20 space-y-2">
+                        <span class="font-cyber text-[10px] text-neonRed font-black tracking-widest block">// THE SIGNATURE CORE</span>
+                        <h3 class="font-cyber text-2xl font-black tracking-tight leading-none text-white uppercase group-hover:text-neonRed transition-colors">INFERNO KING PREMIUM</h3>
+                        <p class="text-[11px] text-gray-400 font-light line-clamp-2">Doble smash de res madurada, queso inyectado térmicamente y reducción de habanero.</p>
+                        <div class="pt-2 flex justify-between items-center border-t border-white/10 font-cyber text-[12px]">
+                            <span class="text-neonOrange font-bold">$24.99</span>
+                            <span class="text-[9px] text-gray-500 tracking-wider">LEVEL_01_SYS</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="premium-flyer animate-float-2 relative group h-[450px] bg-cyberDark border border-cyberGold/30 shadow-2xl overflow-hidden transition-all duration-500 hover:border-cyberGold">
+                    <div class="absolute inset-0 bg-cover bg-center opacity-60 group-hover:scale-110 transition-transform duration-700 mix-blend-luminosity group-hover:mix-blend-normal" style="background-image: url('https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=800&q=80');"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent z-10"></div>
+
+                    <div class="absolute top-4 left-4 z-20 font-cyber text-[9px] bg-cyberGold text-black font-bold px-2 py-0.5 tracking-widest uppercase">LIMITED WORK REEL</div>
+                    <div class="absolute bottom-6 left-6 right-6 z-20 space-y-2">
+                        <span class="font-cyber text-[10px] text-cyberGold font-black tracking-widest block">// HIGH ARTISAN LEVEL</span>
+                        <h3 class="font-cyber text-2xl font-black tracking-tight leading-none text-white uppercase group-hover:text-cyberGold transition-colors">BLACK TRUFFLE MANIFESTO</h3>
+                        <p class="text-[11px] text-gray-400 font-light line-clamp-2">Láminas de trufa negra fresca cosechada a mano, emulsión dorada y queso Gruyère.</p>
+                        <div class="pt-2 flex justify-between items-center border-t border-white/10 font-cyber text-[12px]">
+                            <span class="text-cyberGold font-bold">$32.99</span>
+                            <span class="text-[9px] text-gray-500 tracking-wider">PREMIUM_X_SPEC</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="menu" class="py-32 px-4 relative max-w-7xl mx-auto z-10">
+        <div class="text-center mb-24 space-y-4">
+            <span class="font-cyber text-xs tracking-widest text-neonOrange block">// ARCHITECTURE FACTORY</span>
+            <h2 class="font-cyber text-4xl md:text-5xl font-black uppercase tracking-tight">CYBERPUNK GOURMET <span class="neon-text-red text-neonRed">MENU</span></h2>
+            <div class="w-20 h-[3px] bg-gradient-to-r from-neonRed to-neonOrange mx-auto mt-4"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div class="glassmorphism p-5 relative group overflow-hidden flex flex-col justify-between transition-all duration-500 hover:border-neonRed/60 hover:-translate-y-1">
+                <div>
+                    <div class="w-full h-44 bg-cyberDark relative overflow-hidden rounded mb-5 border border-white/5">
+                        <div class="absolute inset-0 bg-cover bg-center mix-blend-screen opacity-80 transition-transform duration-700 group-hover:scale-105" style="background-image: url('https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80');"></div>
+                        <span class="absolute top-3 left-3 font-cyber text-[9px] bg-neonRed px-2 py-0.5 tracking-wider">LEVEL_01</span>
+                    </div>
+                    <h3 class="font-cyber text-lg font-bold uppercase tracking-wide">INFERNO KING</h3>
+                    <p class="font-cyber text-neonOrange text-xs mt-0.5 mb-4">$24.99</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="openInspectModal('Inferno King', 24.99, 'LEVEL_01', 'Fusión nuclear de habanero ahumado, doble smash beef premium, queso cheddar inyectado en matriz térmica y aros crujientes de cebolla.')" class="py-2.5 bg-white/5 border border-white/10 font-cyber text-[10px] tracking-widest uppercase hover:bg-white/10 transition-all">DETALLES</button>
+                    <button onclick="quickAddToCart('prod-1', 'Inferno King', 24.99)" class="py-2.5 bg-gradient-to-r from-neonRed to-neonOrange font-cyber text-[10px] tracking-widest uppercase font-bold transition-all">COMPRAR</button>
+                </div>
+            </div>
+
+            <div class="glassmorphism p-5 relative group overflow-hidden flex flex-col justify-between transition-all duration-500 hover:border-neonOrange/60 hover:-translate-y-1">
+                <div>
+                    <div class="w-full h-44 bg-cyberDark relative overflow-hidden rounded mb-5 border border-white/5">
+                        <div class="absolute inset-0 bg-cover bg-center mix-blend-screen opacity-80 transition-transform duration-700 group-hover:scale-105" style="background-image: url('https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=600&q=80');"></div>
+                        <span class="absolute top-3 left-3 font-cyber text-[9px] bg-neonOrange px-2 py-0.5 tracking-wider">LEVEL_02</span>
+                    </div>
+                    <h3 class="font-cyber text-lg font-bold uppercase tracking-wide">TOKYO SMASH</h3>
+                    <p class="font-cyber text-neonOrange text-xs mt-0.5 mb-4">$21.99</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="openInspectModal('Tokyo Smash', 21.99, 'LEVEL_02', 'Línea de sabor inspirada en Neo-Tokyo. Teriyaki glaseado al vacío, hongo shiitake caramelizado, mayonesa de wasabi molecular y algas nori.')" class="py-2.5 bg-white/5 border border-white/10 font-cyber text-[10px] tracking-widest uppercase hover:bg-white/10 transition-all">DETALLES</button>
+                    <button onclick="quickAddToCart('prod-2', 'Tokyo Smash', 21.99)" class="py-2.5 bg-gradient-to-r from-neonRed to-neonOrange font-cyber text-[10px] tracking-widest uppercase font-bold transition-all">COMPRAR</button>
+                </div>
+            </div>
+
+            <div class="glassmorphism p-5 relative group overflow-hidden flex flex-col justify-between transition-all duration-500 hover:border-cyberGold/60 hover:-translate-y-1">
+                <div>
+                    <div class="w-full h-44 bg-cyberDark relative overflow-hidden rounded mb-5 border border-white/5">
+                        <div class="absolute inset-0 bg-cover bg-center mix-blend-screen opacity-80 transition-transform duration-700 group-hover:scale-105" style="background-image: url('https://images.unsplash.com/photo-1586190848861-99aa4a171e90?auto=format&fit=crop&w=600&衰=80');"></div>
+                        <span class="absolute top-3 left-3 font-cyber text-[9px] bg-cyberGold text-black font-bold px-2 py-0.5 tracking-wider">PREMIUM_X</span>
+                    </div>
+                    <h3 class="font-cyber text-lg font-bold uppercase tracking-wide">BLACK TRUFFLE X</h3>
+                    <p class="font-cyber text-cyberGold text-xs mt-0.5 mb-4">$32.99</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="openInspectModal('Black Truffle X', 32.99, 'PREMIUM_X', 'Lujo gastronómico absoluto: Doble lomo, láminas de trufa negra fresca importada, queso gruyère fundido y emulsión de hongos silvestres.')" class="py-2.5 bg-white/5 border border-white/10 font-cyber text-[10px] tracking-widest uppercase hover:bg-white/10 transition-all">DETALLES</button>
+                    <button onclick="quickAddToCart('prod-3', 'Black Truffle X', 32.99)" class="py-2.5 bg-gradient-to-r from-neonRed to-neonOrange font-cyber text-[10px] tracking-widest uppercase font-bold transition-all">COMPRAR</button>
+                </div>
+            </div>
+
+            <div class="glassmorphism p-5 relative group overflow-hidden flex flex-col justify-between transition-all duration-500 hover:border-neonRed/60 hover:-translate-y-1">
+                <div>
+                    <div class="w-full h-44 bg-cyberDark relative overflow-hidden rounded mb-5 border border-white/5">
+                        <div class="absolute inset-0 bg-cover bg-center mix-blend-screen opacity-80 transition-transform duration-700 group-hover:scale-105" style="background-image: url('https://images.unsplash.com/photo-1521305916504-4a1121188589?auto=format&fit=crop&w=600&q=80');"></div>
+                        <span class="absolute top-3 left-3 font-cyber text-[9px] bg-neonRed px-2 py-0.5 tracking-wider">LEVEL_04</span>
+                    </div>
+                    <h3 class="font-cyber text-lg font-bold uppercase tracking-wide">CYBER BBQ</h3>
+                    <p class="font-cyber text-neonOrange text-xs mt-0.5 mb-4">$27.99</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="openInspectModal('Cyber BBQ', 27.99, 'LEVEL_04', 'Línea artesanal con salsa barbacoa secreta de la casa infusionada con notas de bourbon y tocino ahumado en frío.')" class="py-2.5 bg-white/5 border border-white/10 font-cyber text-[10px] tracking-widest uppercase hover:bg-white/10 transition-all">DETALLES</button>
+                    <button onclick="quickAddToCart('prod-4', 'Cyber BBQ', 27.99)" class="py-2.5 bg-gradient-to-r from-neonRed to-neonOrange font-cyber text-[10px] tracking-widest uppercase font-bold transition-all">COMPRAR</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="configurator-modal" class="fixed inset-0 bg-black/95 backdrop-blur-md z-[120] hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="glassmorphism p-6 md:p-8 max-w-3xl w-full border-neonOrange/40 relative">
+            <button onclick="closeConfiguratorModal()" class="absolute top-4 right-4 text-gray-400 hover:text-neonRed"><i data-lucide="x" class="w-5 h-5"></i></button>
+
+            <h3 class="font-cyber text-xl font-bold text-gradient uppercase tracking-widest mb-2">// ADVANCED COMBO BUILDER</h3>
+            <p class="text-xs text-gray-400 mb-6 font-mono">Selecciona las cantidades y tipos de hamburguesas que desees dentro de este combo modular. Cada elemento sumará su precio base + $5.00 de upgrade de combo.</p>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 space-y-3 max-h-[350px] overflow-y-auto pr-1">
+                    <span class="block font-cyber text-[10px] text-gray-400 tracking-wider uppercase mb-1">1. AGREGAR UNIDADES AL COMBO</span>
+
+                    <div class="p-3 bg-cyberBlack border border-white/5 rounded flex items-center justify-between">
+                        <div>
+                            <span class="font-cyber text-xs block text-white">INFERNO KING</span>
+                            <span class="font-mono text-[11px] text-neonOrange">$24.99 + $5.00 Upgrade</span>
+                        </div>
+                        <div class="flex items-center gap-2 font-mono">
+                            <button onclick="updateComboTempQty('prod-1', -1)" class="w-6 h-6 bg-white/5 hover:bg-white/10 text-white flex items-center justify-center rounded">-</button>
+                            <span id="combo-qty-prod-1" class="text-xs font-bold w-4 text-center">0</span>
+                            <button onclick="updateComboTempQty('prod-1', 1)" class="w-6 h-6 bg-white/5 hover:bg-white/10 text-white flex items-center justify-center rounded">+</button>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-cyberBlack border border-white/5 rounded flex items-center justify-between">
+                        <div>
+                            <span class="font-cyber text-xs block text-white">TOKYO SMASH</span>
+                            <span class="font-mono text-[11px] text-neonOrange">$21.99 + $5.00 Upgrade</span>
+                        </div>
+                        <div class="flex items-center gap-2 font-mono">
+                            <button onclick="updateComboTempQty('prod-2', -1)" class="w-6 h-6 bg-white/5 hover:bg-white/10 text-white flex items-center justify-center rounded">-</button>
+                            <span id="combo-qty-prod-2" class="text-xs font-bold w-4 text-center">0</span>
+                            <button onclick="updateComboTempQty('prod-2', 1)" class="w-6 h-6 bg-white/5 hover:bg-white/10 text-white flex items-center justify-center rounded">+</button>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-cyberBlack border border-white/5 rounded flex items-center justify-between">
+                        <div>
+                            <span class="font-cyber text-xs block text-white">BLACK TRUFFLE X</span>
+                            <span class="font-mono text-[11px] text-cyberGold">$32.99 + $5.00 Upgrade</span>
+                        </div>
+                        <div class="flex items-center gap-2 font-mono">
+                            <button onclick="updateComboTempQty('prod-3', -1)" class="w-6 h-6 bg-white/5 hover:bg-white/10 text-white flex items-center justify-center rounded">-</button>
+                            <span id="combo-qty-prod-3" class="text-xs font-bold w-4 text-center">0</span>
+                            <button onclick="updateComboTempQty('prod-3', 1)" class="w-6 h-6 bg-white/5 hover:bg-white/10 text-white flex items-center justify-center rounded">+</button>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-cyberBlack border border-white/5 rounded flex items-center justify-between">
+                        <div>
+                            <span class="font-cyber text-xs block text-white">CYBER BBQ</span>
+                            <span class="font-mono text-[11px] text-neonOrange">$27.99 + $5.00 Upgrade</span>
+                        </div>
+                        <div class="flex items-center gap-2 font-mono">
+                            <button onclick="updateComboTempQty('prod-4', -1)" class="w-6 h-6 bg-white/5 hover:bg-white/10 text-white flex items-center justify-center rounded">-</button>
+                            <span id="combo-qty-prod-4" class="text-xs font-bold w-4 text-center">0</span>
+                            <button onclick="updateComboTempQty('prod-4', 1)" class="w-6 h-6 bg-white/5 hover:bg-white/10 text-white flex items-center justify-center rounded">+</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-cyberDark/50 p-4 border border-white/5 rounded flex flex-col justify-between">
+                    <div>
+                        <span class="font-cyber text-[10px] text-neonOrange block mb-3">// LIVE MATRIX MONITOR</span>
+                        <div id="combo-summary-items" class="text-[11px] space-y-1 font-mono text-gray-400 max-h-[140px] overflow-y-auto">
+                            <div class="text-gray-600 italic">// Esperando selección...</div>
+                        </div>
+                        <div class="mt-3 pt-2 border-t border-white/5 text-[11px] text-gray-500 font-mono">
+                            *Cada combo incluye papas fritas y bebida criogénica.
+                        </div>
+                    </div>
+                    <div class="border-t border-white/10 pt-4 mt-4">
+                        <div class="flex justify-between items-baseline mb-4">
+                            <span class="font-cyber text-xs text-gray-400">TOTAL COMBO:</span>
+                            <span id="config-total" class="font-cyber text-2xl font-black text-white">$0.00</span>
+                        </div>
+                        <button onclick="injectComboToCart()" class="w-full py-4 bg-gradient-to-r from-neonRed to-neonOrange font-cyber text-xs tracking-widest font-bold uppercase text-white hover:opacity-90 transition-all shadow-lg neon-glow-orange flex items-center justify-center gap-2">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i> AÑADIR COMBO AL CARRITO
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="cart-panel" class="fixed top-0 right-0 w-full sm:w-[450px] h-full glassmorphism z-[100] transform translate-x-full transition-transform duration-500 ease-in-out p-6 flex flex-col justify-between border-l border-neonOrange/30 shadow-2xl">
+        <div class="flex flex-col h-full">
+            <div class="flex items-center justify-between border-b border-white/10 pb-4 mb-4">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="shopping-bag" class="text-neonOrange w-5 h-5"></i>
+                    <h3 class="font-cyber text-sm tracking-widest font-black text-white">CURRENT ORDER MATRIX</h3>
+                </div>
+                <button onclick="toggleCart()" class="text-gray-400 hover:text-neonRed"><i data-lucide="x" class="w-6 h-6"></i></button>
+            </div>
+
+            <div id="cart-items-container" class="flex-1 overflow-y-auto pr-2 space-y-4 my-2"></div>
+
+            <div class="border-t border-white/10 pt-4 mt-4 bg-cyberDark/20 p-4 rounded">
+                <div class="flex justify-between items-center mb-4 font-cyber">
+                    <span class="text-xs text-gray-400">TOTAL ESTIMADO:</span>
+                    <span id="cart-total-price" class="text-xl font-black text-gradient">$0.00</span>
+                </div>
+                <button onclick="simulateCheckout()" id="btn-checkout-main" class="w-full py-4 bg-gradient-to-r from-neonRed to-neonOrange font-cyber text-xs tracking-widest font-bold uppercase text-white hover:opacity-90 transition-all flex items-center justify-center gap-2 neon-glow-orange">
+                    PROCESAR TRANSFERENCIA GLOBAL
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="ai-panel" class="fixed top-0 right-0 w-full sm:w-[450px] h-full glassmorphism z-[150] transform translate-x-full transition-transform duration-500 ease-in-out p-6 flex flex-col justify-between border-l border-neonOrange/30 shadow-2xl">
+        <div class="flex flex-col h-full">
+            <div class="flex items-center justify-between border-b border-white/10 pb-4 mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                    <h3 class="font-cyber text-xs tracking-widest font-black text-white">CHEF DAVID AI // AGENT MATRIX</h3>
+                </div>
+                <button onclick="toggleAiAssistant()" class="text-gray-400 hover:text-neonRed"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div id="ai-chat-box" class="flex-1 overflow-y-auto pr-2 space-y-4 my-2 font-mono text-[11px] text-gray-300">
+                <div class="p-3 bg-white/5 border border-white/5 rounded">
+                    <span class="text-neonOrange font-cyber text-[9px] block mb-1">SYSTEM_AGENT_INIT // CONTEXT_LOADED</span>
+                    ¡Saludos, Operador Culinario! He cargado la base de datos de recetas de Burguers David™. Conozco los secretos del menú (<span class="text-neonRed">Inferno King</span>, <span class="text-cyberGold">Black Truffle X</span>, etc.) y las ventajas de actualizar a Combo. ¿En qué puedo guiar tus parámetros gastronómicos hoy?
+                </div>
+            </div>
+
+            <div class="border-t border-white/10 pt-4 mt-2">
+                <form id="ai-form" onsubmit="handleAiQuery(event)" class="flex gap-2">
+                    <input id="ai-input" type="text" autocomplete="off" required class="flex-1 bg-cyberBlack border border-white/10 rounded px-3 py-2 text-xs focus:outline-none focus:border-neonOrange font-mono text-white" placeholder="Pregunta sobre ingredientes, precios o combos...">
+                    <button type="submit" class="px-4 bg-neonOrange text-white text-xs font-cyber font-bold uppercase hover:bg-neonRed transition-colors">ENVIAR</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <section id="story" class="py-28 bg-cyberDark/40 px-4 relative z-10 border-t border-white/5">
+        <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-12 items-center">
+            <div class="md:col-span-5 relative">
+                <div class="absolute -inset-1 bg-gradient-to-tr from-neonRed to-cyberGold rounded blur opacity-20"></div>
+                <div class="relative w-full h-80 bg-cyberBlack border border-white/10 rounded overflow-hidden flex items-center justify-center">
+                    <div class="absolute inset-0 bg-cover bg-center opacity-40 mix-blend-luminosity" style="background-image: url('https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=600&q=80');"></div>
+                    <div class="z-10 text-center font-cyber p-4">
+                        <span class="text-[10px] tracking-widest text-cyberGold font-mono block mb-2">// BRAND ARCHITECT //</span>
+                        <h4 class="text-2xl font-black tracking-tighter">DAVID R. GARCIA</h4>
+                        <p class="text-[11px] text-gray-400 mt-2 font-mono">FOUNDER & GASTRONOMIC ENGINEER</p>
+                    </div>
+                </div>
+            </div>
+            <div class="md:col-span-7 space-y-6">
+                <span class="font-cyber text-xs tracking-widest text-neonOrange block">// EST. 2026 / DIGITAL LEGACY</span>
+                <h3 class="font-cyber text-3xl md:text-4xl font-black uppercase tracking-tight">NUESTRA HISTORIA: <br>EL SECRETO DE <span class="text-gradient">DAVID</span></h3>
+                <p class="text-gray-300 font-light text-sm leading-relaxed tracking-wide">
+                    Burguers David™ no nació en una cocina unconventional; nació como un manifiesto disruptivo en el corazón del neo-distrito culinario de San Cristóbal. Fusionamos cortes moleculares de alta pureza con metodologías algorítmicas de sabor.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="contacto" class="py-24 px-4 relative max-w-7xl mx-auto z-10 border-t border-white/5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">
+            <div class="lg:col-span-6 glassmorphism p-8 flex flex-col justify-between">
+                <div class="space-y-4">
+                    <span class="font-cyber text-[10px] text-neonOrange tracking-widest block">// CONNECT CORE NODE</span>
+                    <h3 class="font-cyber text-2xl font-black uppercase tracking-wider">ESTABLECER COMUNICACIÓN</h3>
+                    <form class="space-y-4 pt-4" onsubmit="event.preventDefault(); showToast('TRANSMISIÓN EXITOSA', 'success'); this.reset();">
+                        <div>
+                            <label class="block font-cyber text-[9px] text-gray-400 mb-1">ID OPERADOR</label>
+                            <input type="text" required class="w-full bg-cyberBlack border border-white/10 rounded px-3 py-2 text-xs focus:outline-none focus:border-neonOrange font-mono text-white" placeholder="Ej. CyberUser_X">
+                        </div>
+                        <div>
+                            <label class="block font-cyber text-[9px] text-gray-400 mb-1">CANAL ENLACE (EMAIL)</label>
+                            <input type="email" required class="w-full bg-cyberBlack border border-white/10 rounded px-3 py-2 text-xs focus:outline-none focus:border-neonOrange font-mono text-white" placeholder="user@matrix.com">
+                        </div>
+                        <div>
+                            <label class="block font-cyber text-[9px] text-gray-400 mb-1">MENSAJE ENCRIPTADO</label>
+                            <textarea rows="3" required class="w-full bg-cyberBlack border border-white/10 rounded px-3 py-2 text-xs focus:outline-none focus:border-neonOrange font-mono text-white" placeholder="Detalles..."></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-3 bg-white/5 border border-white/20 font-cyber text-xs font-bold uppercase tracking-widest text-white hover:bg-neonOrange hover:border-neonOrange transition-all duration-300">ENVIAR TRANSMISIÓN</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="lg:col-span-6 glassmorphism overflow-hidden relative min-h-[350px] rounded border-neonRed/20">
+                <div class="absolute inset-0 bg-cyberBlack/80 mix-blend-color z-10 pointer-events-none"></div>
+                <iframe class="w-full h-full border-0 absolute inset-0 grayscale invert opacity-70 contrast-125" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3946.0123456789!2d-72.225!3d7.766!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zN8KwNDUnNTcuNiJOIDcywrAxMyczMC4wIlc!5e0!3m2!1ses!2sve!4v1716500000000!5m2!1ses!2sve" allowfullscreen="" loading="lazy"></iframe>
+            </div>
+        </div>
+    </section>
+
+    <div id="inspect-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[130] hidden items-center justify-center p-4">
+        <div class="glassmorphism p-6 md:p-8 max-w-lg w-full relative border-neonOrange/40">
+            <button onclick="closeInspectModal()" class="absolute top-4 right-4 text-gray-400 hover:text-neonRed"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <span id="inspect-tag" class="font-cyber text-[9px] bg-neonRed px-2 py-0.5 tracking-wider rounded">LEVEL_01</span>
+            <h3 id="inspect-title" class="font-cyber text-2xl font-black mt-3 uppercase text-white">PROD TITLE</h3>
+            <p id="inspect-price" class="text-neonOrange font-cyber font-bold text-sm my-2">$0.00</p>
+            <p id="inspect-desc" class="text-gray-400 text-xs leading-relaxed font-sans border-t border-white/5 pt-3 mt-2">Description Matrix</p>
+            <div class="mt-6">
+                <button onclick="addInspectedToCart()" class="w-full py-3 bg-gradient-to-r from-neonRed to-neonOrange font-cyber text-xs tracking-widest font-bold uppercase text-white hover:opacity-90 transition-all shadow-md">INYECTAR ELEMENTO</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let state = {
+            cart: [],
+            comboTempProducts: {
+                'prod-1': { name: 'Inferno King', price: 24.99, qty: 0 },
+                'prod-2': { name: 'Tokyo Smash', price: 21.99, qty: 0 },
+                'prod-3': { name: 'Black Truffle X', price: 32.99, qty: 0 },
+                'prod-4': { name: 'Cyber BBQ', price: 27.99, qty: 0 }
+            },
+            currentInspect: null,
+            aiKnowledge: {
+                burgers: [
+                    { name: 'Inferno King', price: 24.99, description: 'Fusión nuclear de habanero ahumado, doble smash beef premium...' },
+                    { name: 'Tokyo Smash', price: 21.99, description: 'Teriyaki glaseado al vacío, hongo shiitake molecular...' },
+                    { name: 'Black Truffle X', price: 32.99, description: 'Láminas de trufa negra fresca...' },
+                    { name: 'Cyber BBQ', price: 27.99, description: 'Salsa barbacoa secreta infusionada con bourbon...' }
+                ]
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initPreloader();
+            initAmbientParticles(); // Encender generador de atmósfera interactiva
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        });
+
+        // GENERADOR DE ENTORNO VIVO (HUMO DE COCCIÓN Y CHISPAS DE NEÓN)
+        function initAmbientParticles() {
+            const canvas = document.getElementById('ambient-particles');
+            const ctx = canvas.getContext('2d');
+            let particlesArray = [];
+
+            let mouse = { x: null, y: null };
+            window.addEventListener('mousemove', (e) => {
+                mouse.x = e.clientX;
+                mouse.y = e.clientY;
+            });
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    // Nacen abajo para emular calor/humo subiendo de la parrilla
+                    this.y = canvas.height + Math.random() * 100;
+                    this.size = Math.random() * 3 + 0.5;
+                    this.speedX = Math.random() * 1.5 - 0.75;
+                    this.speedY = -(Math.random() * 2 + 1); // Suben constantemente
+                    this.alpha = 1;
+                    // Intercalado entre humo naranja térmico o chispas rojas ciberpunk
+                    this.color = Math.random() > 0.5 ? '255, 87, 34' : '230, 0, 39';
+                    this.life = Math.random() * 200 + 100;
+                }
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    this.life--;
+
+                    if (this.alpha > 0.01) this.alpha -= 0.004;
+
+                    // Repulsión ligera con el puntero del ratón
+                    if (mouse.x && mouse.y) {
+                        let dx = this.x - mouse.x;
+                        let dy = this.y - mouse.y;
+                        let distance = Math.sqrt(dx*dx + dy*dy);
+                        if (distance < 120) {
+                            this.x += dx * 0.02;
+                            this.y += dy * 0.02;
+                        }
+                    }
+                }
+                draw() {
+                    ctx.save();
+                    ctx.globalAlpha = this.alpha;
+                    ctx.shadowBlur = this.size * 2;
+                    ctx.shadowColor = `rgba(${this.color}, 0.8)`;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${this.color}, ${this.alpha})`;
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            function handleParticles() {
+                // Mantener densidad controlada en pantalla
+                if (particlesArray.length < 80) {
+                    particlesArray.push(new Particle());
+                }
+                for (let i = 0; i < particlesArray.length; i++) {
+                    particlesArray[i].update();
+                    particlesArray[i].draw();
+                    if (particlesArray[i].life <= 0 || particlesArray[i].alpha <= 0) {
+                        particlesArray.splice(i, 1);
+                        i--;
+                    }
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                handleParticles();
+                requestAnimationFrame(animate);
+            }
+            animate();
+
+            // Desvanecer sutilmente el flujo denso inicial pasados 5 segundos (Optimización de UI)
+            setTimeout(() => {
+                gsap.to(canvas, { opacity: 0.4, duration: 2 });
+            }, 5000);
+        }
+
+        function initPreloader() {
+            const bar = document.getElementById('progress-bar');
+            const percent = document.getElementById('loading-percentage');
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.floor(Math.random() * 12) + 6;
+                if(progress > 100) progress = 100;
+                bar.style.width = `${progress}%`;
+                percent.innerText = `${progress}%`;
+                if(progress === 100) {
+                    clearInterval(interval);
+                    gsap.to('#preloader', { opacity: 0, duration: 0.4, delay: 0.1, onComplete: () => {
+                        document.getElementById('preloader').style.display = 'none';
+                    }});
+                }
+            }, 50);
+        }
+
+        // COMBO MANAGER SYSTEM
+        function openConfiguratorModal() {
+            for(let key in state.comboTempProducts) {
+                state.comboTempProducts[key].qty = 0;
+                document.getElementById(`combo-qty-${key}`).innerText = "0";
+            }
+            renderComboSummary();
+            document.getElementById('configurator-modal').style.display = 'flex';
+        }
+        function closeConfiguratorModal() { document.getElementById('configurator-modal').style.display = 'none'; }
+
+        function updateComboTempQty(prodId, delta) {
+            let prod = state.comboTempProducts[prodId];
+            if(!prod) return;
+            prod.qty += delta;
+            if(prod.qty < 0) prod.qty = 0;
+            document.getElementById(`combo-qty-${prodId}`).innerText = prod.qty;
+            renderComboSummary();
+        }
+
+        function renderComboSummary() {
+            const summaryContainer = document.getElementById('combo-summary-items');
+            const totalText = document.getElementById('config-total');
+            summaryContainer.innerHTML = '';
+            let accumulatedTotal = 0;
+            let itemsAddedCount = 0;
+
+            for(let key in state.comboTempProducts) {
+                let item = state.comboTempProducts[key];
+                if(item.qty > 0) {
+                    itemsAddedCount++;
+                    let itemCost = (item.price + 5.00) * item.qty;
+                    accumulatedTotal += itemCost;
+                    const row = document.createElement('div');
+                    row.className = "flex justify-between border-b border-white/5 pb-1 mb-1";
+                    row.innerHTML = `<span>${item.qty}x ${item.name} (COMBO)</span><span>$${itemCost.toFixed(2)}</span>`;
+                    summaryContainer.appendChild(row);
+                }
+            }
+            if(itemsAddedCount === 0) summaryContainer.innerHTML = `<div class="text-gray-600 italic">// Esperando selección...</div>`;
+            totalText.innerText = `$${accumulatedTotal.toFixed(2)}`;
+        }
+
+        function injectComboToCart() {
+            let addedTotalCount = 0;
+            for(let key in state.comboTempProducts) {
+                let item = state.comboTempProducts[key];
+                if(item.qty > 0) {
+                    addedTotalCount += item.qty;
+                    let finalComboName = `${item.name} (NÚCLEO COMBO)`;
+                    let finalPrice = item.price + 5.00;
+                    const cartId = `${key}-combo`;
+                    const existingItem = state.cart.find(c => c.id === cartId);
+                    if(existingItem) { existingItem.quantity += item.qty; }
+                    else { state.cart.push({ id: cartId, name: finalComboName, price: finalPrice, quantity: item.qty }); }
+                }
+            }
+            if(addedTotalCount === 0) { showToast("SELECCIONA AL MENOS UNA HAMBURGUESA", "error"); return; }
+            showToast(`INYECTADOS ${addedTotalCount} COMBOS CORRECTAMENTE`, "success");
+            updateCartUI();
+            closeConfiguratorModal();
+        }
+
+        // CART CONTROL MANAGEMENT
+        function quickAddToCart(id, name, price) {
+            const existingItem = state.cart.find(item => item.id === id);
+            if(existingItem) { existingItem.quantity++; } else { state.cart.push({ id, name, price, quantity: 1 }); }
+            showToast(`${name.toUpperCase()} AÑADIDO`, 'success');
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items-container');
+            const badge = document.getElementById('cart-badge');
+            const sysBadge = document.getElementById('sys-cart-count');
+            const totalText = document.getElementById('cart-total-price');
+            container.innerHTML = '';
+            let totalCost = 0; let totalItems = 0;
+
+            state.cart.forEach((item, index) => {
+                totalCost += item.price * item.quantity;
+                totalItems += item.quantity;
+                const row = document.createElement('div');
+                row.className = "p-3 bg-cyberGray border border-white/5 flex items-center justify-between font-mono text-xs rounded";
+                row.innerHTML = `
+                    <div>
+                        <div class="text-white font-bold">${item.name}</div>
+                        <div class="text-neonOrange text-[11px]">$${item.price.toFixed(2)} x ${item.quantity}</div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="updateQty(${index}, -1)" class="w-5 h-5 bg-white/10 hover:bg-white/20 flex items-center justify-center rounded">-</button>
+                        <span>${item.quantity}</span>
+                        <button onclick="updateQty(${index}, 1)" class="w-5 h-5 bg-white/10 hover:bg-white/20 flex items-center justify-center rounded">+</button>
+                    </div>`;
+                container.appendChild(row);
+            });
+            totalText.innerText = `$${totalCost.toFixed(2)}`;
+            badge.innerText = totalItems;
+            sysBadge.innerText = `${totalItems} ITEMS`;
+            if (totalItems > 0) badge.classList.remove('hidden'); else badge.classList.add('hidden');
+        }
+
+        function updateQty(index, delta) {
+            state.cart[index].quantity += delta;
+            if(state.cart[index].quantity <= 0) { state.cart.splice(index, 1); showToast("SÍNTESIS REMOVIDA", "error"); }
+            updateCartUI();
+        }
+        function toggleCart() { document.getElementById('cart-panel').classList.toggle('translate-x-full'); }
+        function toggleAiAssistant() { document.getElementById('ai-panel').classList.toggle('translate-x-full'); }
+
+        function handleAiQuery(event) {
+            event.preventDefault();
+            const input = document.getElementById('ai-input');
+            const chatBox = document.getElementById('ai-chat-box');
+            const query = input.value.trim().toLowerCase();
+            if(!query) return;
+
+            const userMsg = document.createElement('div');
+            userMsg.className = "p-2 bg-white/5 border border-white/10 rounded text-right mt-2";
+            userMsg.innerHTML = `<span class="text-cyberGold text-[9px] block mb-0.5">OPERADOR_LOG</span> ${input.value}`;
+            chatBox.appendChild(userMsg);
+
+            let reply = "Consúltame sobre ingredientes de nuestras burgers o combinaciones del panel modular.";
+            if(query.includes('inferno')) reply = "La **Inferno King** ($24.99) despliega doble carne smash premium con inyección térmica de queso cheddar y reducción picante.";
+            else if(query.includes('combo')) reply = "Cualquier hamburguesa base puede escalarse a Combo añadiendo $5.00. Incluye papas industriales y bebida criogénica.";
+
+            setTimeout(() => {
+                const aiMsg = document.createElement('div');
+                aiMsg.className = "p-2 bg-neonOrange/10 border border-neonOrange/20 rounded text-left mt-2";
+                aiMsg.innerHTML = `<span class="text-neonRed text-[9px] block mb-0.5">CHEF_DAVID_AI // REPLAY</span> ${reply}`;
+                chatBox.appendChild(aiMsg);
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 300);
+            input.value = '';
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `glassmorphism px-4 py-3 font-cyber text-[10px] tracking-widest border-l-4 ${type === 'success' ? 'border-l-green-500' : 'border-l-neonRed'} shadow-2xl flex items-center gap-2 pointer-events-auto`;
+            toast.innerHTML = `<span>// ${msg}</span>`;
+            container.appendChild(toast);
+            gsap.fromTo(toast, {x: 120, opacity: 0}, {x: 0, opacity: 1, duration: 0.3});
+            setTimeout(() => { gsap.to(toast, {opacity: 0, x: 80, duration: 0.3, onComplete: () => toast.remove()}); }, 3000);
+        }
+
+        function openInspectModal(name, price, tag, desc) {
+            state.currentInspect = { name, price, tag, desc };
+            document.getElementById('inspect-title').innerText = name.toUpperCase();
+            document.getElementById('inspect-price').innerText = `$${price.toFixed(2)}`;
+            document.getElementById('inspect-tag').innerText = tag;
+            document.getElementById('inspect-desc').innerText = desc;
+            document.getElementById('inspect-modal').style.display = 'flex';
+        }
+        function closeInspectModal() { document.getElementById('inspect-modal').style.display = 'none'; }
+        function addInspectedToCart() { if(state.currentInspect) { quickAddToCart('inspect-' + Date.now(), state.currentInspect.name, state.currentInspect.price); closeInspectModal(); } }
+        function simulateCheckout() { showToast("¡PROCESANDO TRANSFERENCIA DE ORDEN TOTAL!", "success"); }
+    </script>
+</body>
+</html>
